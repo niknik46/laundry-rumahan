@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laundry Rumahan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id='auth' class='auth' hidden><form id='af' class='authc' autocomplete='off'><div style='font-size:44px;text-align:center' aria-hidden='true'>🧺</div><h2 id='aT' style='text-align:center'></h2><p class='mut' id='aS' style='text-align:center;margin:2px 0 8px'></p><div id='aoR'><label for='ao'>Nama outlet</label><input id='ao' maxlength='40' placeholder='Contoh: Laundry Bu Sari'></div><div id='anR'><label for='an'>Nama Anda</label><input id='an' maxlength='30'></div><div id='auR'><label for='au'>Akun</label><select id='au'></select></div><label for='ap'>PIN</label><input id='ap' type='password' inputmode='numeric' maxlength='8' autocomplete='off'><div id='ap2R'><label for='ap2'>Ulangi PIN</label><input id='ap2' type='password' inputmode='numeric' maxlength='8' autocomplete='off'></div><div class='mut bad' id='ae' role='alert' style='min-height:18px;margin-top:8px'></div><button class='btn' type='submit' style='width:100%;margin-top:6px'>Lanjut</button></form></div>
+<main class="app">
+<section id="home">
+  <div class="greet"><div><b id="hi"></b><span class="mut" id="dt"></span></div><span style="font-size:30px" aria-hidden="true">🧺</span></div>
+  <div class="tiles">
+    <button class="tile" style="background:#1f8f7a" data-open="dtrx"><i>＋</i>Tambah Transaksi</button>
+    <button class="tile" style="background:#cf6a1f" data-owner data-open="dexp"><i>💸</i>Tambah Pengeluaran</button>
+    <button class="tile" style="background:#4c4fb0" data-open="dcus"><i>👥</i>Data Pelanggan</button>
+    <button class="tile" style="background:#3a8f68" id="srch"><i>🔍</i>Cari Transaksi</button>
+  </div>
+  <button class="outlet" data-tab="set"><span id="outlet"></span> ▾</button>
+  <div class="stat4">
+    <button class="st" data-tab="trx" data-f="0"><i>📥</i>Antrian<span class="bd" id="b0"></span></button>
+    <button class="st" data-tab="trx" data-f="proc"><i>🫧</i>Proses<span class="bd" id="b1"></span></button>
+    <button class="st" data-tab="trx" data-f="3"><i>🛍️</i>Siap Diambil<span class="bd" id="b2"></span></button>
+    <button class="st" data-tab="trx" data-f="late"><i>⏰</i>Deadline<span class="bd" id="b3"></span></button>
+  </div>
+  <h3>Ringkasan Hari Ini</h3>
+  <div class="panel sum" id="sum"></div>
+</section>
+
+<section id="trx" hidden>
+  <h3 style="margin-top:0">Transaksi</h3>
+  <input type="search" id="q" placeholder="Cari nama atau nomor nota" aria-label="Cari transaksi">
+  <div class="chips" id="chips" style="margin-top:10px"></div>
+  <div id="list"></div>
+</section>
+
+<section id="rep" hidden>
+  <h3 style="margin-top:0">Laporan</h3>
+  <select id="per" aria-label="Periode"><option value="d">Hari ini</option><option value="7">7 hari terakhir</option><option value="m">Bulan ini</option></select>
+  <div class="panel sum" id="rsum" style="margin-top:12px"></div>
+  <h3>Pengeluaran</h3>
+  <div class="panel" id="elist"></div>
+</section>
+
+<section id="set" hidden>
+  <h3 style='margin-top:0'>Pengaturan</h3><div class='panel'><b id='me'></b><form id='pf' autocomplete='off'><div id='ps1'><label for='op'>Ganti PIN, langkah 1: PIN saat ini</label><input id='op' type='password' inputmode='numeric' maxlength='8' autocomplete='off'></div><div id='ps2' hidden><label for='np'>Langkah 2: PIN baru</label><input id='np' type='password' inputmode='numeric' maxlength='8' placeholder='4 sampai 8 angka' autocomplete='new-password'><label for='np2'>Ulangi PIN baru</label><input id='np2' type='password' inputmode='numeric' maxlength='8' autocomplete='new-password'></div><div class='foot'><span class='mut' id='pm' style='margin-right:auto;align-self:center'></span><button class='btn ghost sm' type='submit' id='pb'>Lanjut</button></div></form><button class='btn sm' id='lo' type='button'>Keluar</button></div><h3 data-owner>Akun pekerja</h3><div class='panel' data-owner><div id='ulist'></div><form id='wf' autocomplete='off'><label for='wn'>Tambah pekerja atau ganti PIN-nya</label><input id='wn' maxlength='30' placeholder='Nama pekerja'><input id='wp' type='password' inputmode='numeric' maxlength='8' placeholder='PIN (4 sampai 8 angka)' style='margin-top:6px' autocomplete='new-password'><input id='wo' type='password' inputmode='numeric' maxlength='8' placeholder='Konfirmasi dengan PIN Anda (pemilik)' style='margin-top:6px' autocomplete='off'><div class='foot'><span class='mut' id='wm' style='margin-right:auto;align-self:center'></span><button class='btn sm' type='submit'>Simpan pekerja</button></div></form></div>
+  <div class="panel">
+    <label for="on">Nama outlet</label><input id="on" maxlength="40">
+  </div>
+  <h3 data-owner>Layanan dan harga</h3>
+  <div class="panel">
+    <div class="mut">Nama layanan, harga, hari pengerjaan, satuan</div>
+    <div id="svcs"></div>
+    <button class="btn ghost sm" id="addsvc" style="margin-top:12px">Tambah layanan</button>
+  </div>
+</section>
+</main>
+
+<nav class="nav" id="nav">
+  <button data-tab="home"><i>🏠</i>Beranda</button>
+  <button data-tab="trx"><i>🧾</i>Transaksi</button>
+  <button data-tab="rep" data-owner><i>📊</i>Laporan</button>
+  <button data-tab="set"><i>⚙️</i>Pengaturan</button>
+</nav>
+
+<dialog id="dtrx"><form id="f" autocomplete="off">
+  <h2 id="dT">Tambah transaksi</h2>
+  <label for="nama">Nama pelanggan</label><input id="nama" list="cl" required maxlength="40"><datalist id="cl"></datalist>
+  <label for="hp">No. WhatsApp (opsional)</label><input id="hp" inputmode="tel" placeholder="0812xxxxxxxx">
+  <label for="svc">Layanan</label><select id="svc"></select>
+  <div class="row2">
+    <div><label for="qty" id="qtyl">Berat (kg)</label><input id="qty" type="number" min="0.1" step="0.1" required></div>
+    <div><label for="ex">Diskon (Rp)</label><input id="ex" type="number" min="0" step="500" value="0"></div>
+  </div>
+  <label for="dl">Deadline (tanggal selesai)</label><input id="dl" type="date" required><div class="mut" style="margin-top:4px">Terisi otomatis sesuai lama pengerjaan layanan. Silakan ubah kalau perlu.</div><label for="note">Catatan</label><textarea id="note" placeholder="Contoh: luntur, pisahkan baju putih"></textarea>
+  <label class="chk"><input type="checkbox" id="paid"> Sudah dibayar lunas</label>
+  <div class="total"><span class="mut">Total bayar</span><b id="tot">Rp0</b></div>
+  <div class="foot"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit">Simpan</button></div>
+</form></dialog>
+
+<dialog id="dexp"><form id="fe" autocomplete="off">
+  <h2 id="xT">Tambah pengeluaran</h2>
+  <label for="en">Keterangan</label><input id="en" required maxlength="60" placeholder="Contoh: deterjen, listrik">
+  <label for="ea">Nominal (Rp)</label><input id="ea" type="number" min="1" step="500" required>
+  <div class="foot"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit">Simpan</button></div>
+</form></dialog>
+
+<dialog id="dcus">
+  <h2>Data pelanggan</h2><p class="mut" style="margin:0 0 6px">Terkumpul otomatis dari transaksi.</p>
+  <div id="cus"></div>
+  <div class="foot"><button class="btn" type="button" data-close>Tutup</button></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
