@@ -67,6 +67,11 @@ if (process.env.NODE_ENV === 'development') {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Homepage
+app.get('/', (req, res) => {
+  res.sendFile(join(__dirname, '..', 'public', 'index.html'));
+});
+
 // Static files hanya untuk lokal
 if (process.env.NODE_ENV !== 'production') {
   app.use(express.static(join(__dirname, '..')));
