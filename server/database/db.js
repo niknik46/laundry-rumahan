@@ -1,15 +1,20 @@
+
 import { createClient } from '@libsql/client';
 
-const isProduction = process.env.NODE_ENV === 'production';
+const useTurso = Boolean(process.env.TURSO_DATABASE_URL);
 
-const client = isProduction
+if (process.env.NODE_ENV === 'production' && !useTurso) {
+  throw new Error('TURSO_DATABASE_URL belum dikonfigurasi di Vercel');
+}
+
+const client = useTurso
   ? createClient({
-      url: process.env.TURSO_DATABASE_URL,
-      authToken: process.env.TURSO_AUTH_TOKEN
-    })
+    url: process.env.TURSO_DATABASE_URL,
+    authToken: process.env.TURSO_AUTH_TOKEN
+  })
   : createClient({
-      url: `file:${process.env.DATABASE_PATH || './server/database/laundry.db'}`
-    });
+    url: `file:${process.env.DATABASE_PATH || './server/database/laundry.db'}`
+  });
 
 class Database {
   prepare(sql) {
