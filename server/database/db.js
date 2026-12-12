@@ -1,87 +1,60 @@
-import sqlite3 from 'sqlite3';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { createClient } from '@libsql/client';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const isProduction = process.env.NODE_ENV === 'production';
 
-const dbPath = process.env.DATABASE_PATH || join(__dirname, 'laundry.db');
-
-// Promisify sqlite3 untuk async/await
-const promisify = (fn) => {
-  return function(...args) {
-    return new Promise((resolve, reject) => {
-      fn.apply(this, [...args, function(err, result) {
-        if (err) reject(err);
-        else resolve(result);
-      }]);
+const client = isProduction
+  ? createClient({
+      url: process.env.TURSO_DATABASE_URL,
+      authToken: process.env.TURSO_AUTH_TOKEN
+    })
+  : createClient({
+      url: `file:${process.env.DATABASE_PATH || './server/database/laundry.db'}`
     });
-  };
-};
 
 class Database {
-  constructor(path) {
-    this.db = new sqlite3.Database(path, (err) => {
-      if (err) {
-        console.error('Database connection error:', err);
-      } else {
-        console.log(`📦 Database connected: ${path}`);
-        
-        // Enable foreign keys
-        this.db.run('PRAGMA foreign_keys = ON');
-        this.db.run('PRAGMA journal_mode = WAL');
-      }
-    });
-  }
-
   prepare(sql) {
     return {
-      run: (...params) => {
-        return new Promise((resolve, reject) => {
-          this.db.run(sql, params, function(err) {
-            if (err) reject(err);
-            else resolve({ lastInsertRowid: this.lastID, changes: this.changes });
-          });
+      run: async (...params) => {
+        const result = await client.execute({
+          sql,
+          args: params
         });
+
+        return {
+          lastInsertRowid: Number(result.lastInsertRowid || 0),
+          changes: Number(result.rowsAffected || 0)
+        };
       },
-      get: (...params) => {
-        return new Promise((resolve, reject) => {
-          this.db.get(sql, params, (err, row) => {
-            if (err) reject(err);
-            else resolve(row);
-          });
+
+      get: async (...params) => {
+        const result = await client.execute({
+          sql,
+          args: params
         });
+
+        return result.rows[0] || undefined;
       },
-      all: (...params) => {
-        return new Promise((resolve, reject) => {
-          this.db.all(sql, params, (err, rows) => {
-            if (err) reject(err);
-            else resolve(rows || []);
-          });
+
+      all: async (...params) => {
+        const result = await client.execute({
+          sql,
+          args: params
         });
+
+        return result.rows;
       }
     };
   }
 
   exec(sql) {
-    return new Promise((resolve, reject) => {
-      this.db.exec(sql, (err) => {
-        if (err) reject(err);
-        else resolve();
-      });
-    });
+    return client.executeMultiple(sql);
   }
 
-  close() {
-    return new Promise((resolve, reject) => {
-      this.db.close((err) => {
-        if (err) reject(err);
-        else resolve();
-      });
-    });
+  async close() {
+    await client.close();
   }
 }
 
-const db = new Database(dbPath);
+const db = new Database();
 
 export default db;

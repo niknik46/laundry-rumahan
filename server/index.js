@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -31,7 +32,7 @@ const PORT = process.env.PORT || 3000;
 
 // Security middleware
 app.use(helmet({
-  crossOriginResourcePolicy: { policy: "cross-origin" }
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
 }));
 
 // CORS
@@ -66,8 +67,10 @@ if (process.env.NODE_ENV === 'development') {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static files (frontend)
-app.use(express.static(join(__dirname, '..')));
+// Static files hanya untuk lokal
+if (process.env.NODE_ENV !== 'production') {
+  app.use(express.static(join(__dirname, '..')));
+}
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -94,29 +97,12 @@ app.use('/api/*', notFoundHandler);
 // Error handler
 app.use(errorHandler);
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`
-╔═══════════════════════════════════════════╗
-║   🧺 Laundry Rumahan API Server          ║
-╚═══════════════════════════════════════════╝
+// Server lokal
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, () => {
+    console.log(`Laundry Rumahan berjalan di http://localhost:${PORT}`);
+  });
+}
 
-🚀 Server running on: http://localhost:${PORT}
-📡 API Endpoint: http://localhost:${PORT}/api
-🌐 Frontend: http://localhost:${PORT}
-📝 Environment: ${process.env.NODE_ENV || 'development'}
-
-Ready to accept requests! 🎉
-  `);
-});
-
-// Graceful shutdown
-process.on('SIGTERM', () => {
-  console.log('SIGTERM signal received: closing HTTP server');
-  process.exit(0);
-});
-
-process.on('SIGINT', () => {
-  console.log('SIGINT signal received: closing HTTP server');
-  process.exit(0);
-});
+// Export untuk Vercel
+export default app;
